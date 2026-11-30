@@ -1,4 +1,4 @@
-/* LLM Apps form widget, generated: sha256=2e5c8ac058ccc511d4cbbf32fa236d5cc54922837fa8d0ab86bd4ba557a30374 */
+/* LLM Apps form widget, generated: sha256=688964a6f203801c0c324eb20e8e3ebec2cb2dc1cf51e2c1f5245e4f7baf6443 */
 import { LLMApp } from './llmapps-sdk.js';
 
 function resolvePageRequests(source) {
@@ -275,12 +275,13 @@ export class AEMFormEmbed extends HTMLElement {
     this.replaceChildren(...page.body.childNodes);
     this.style.display = 'block';
     if (!this.coreComponents) {
-      // An EDS form block page keeps its header, footer and sections for the site's own scripts to
-      // decorate; show only the section holding the form, and only the form within it.
+      // An EDS form block page keeps its sections for the site's own scripts to decorate; hide what
+      // follows the form (later blocks and sections, footer). The header and content above it stay.
       const formOnly = document.createElement('style');
-      formOnly.textContent = 'aem-form-embed header, aem-form-embed footer,'
-        + ' aem-form-embed main > div:not(:has(.form)),'
-        + ' aem-form-embed main > div:has(.form) > :not(.form):not(:has(.form)) { display: none !important; }';
+      formOnly.textContent = 'aem-form-embed footer,'
+        + ' aem-form-embed main > div:has(.form) ~ div,'
+        + ' aem-form-embed main > div:has(.form) > .form ~ *,'
+        + ' aem-form-embed main > div:has(.form) > :has(.form) ~ * { display: none !important; }';
       this.prepend(formOnly);
     }
     this.resources = new MutationObserver(() => absoluteResources(this, source));
