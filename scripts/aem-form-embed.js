@@ -1,4 +1,4 @@
-/* LLM Apps form widget, generated: sha256=ccc01cdd94c24f18a69b80e8d2f3c664f81be991079413ada5f6353632298bc5 */
+/* LLM Apps form widget, generated: sha256=2e5c8ac058ccc511d4cbbf32fa236d5cc54922837fa8d0ab86bd4ba557a30374 */
 import { LLMApp } from './llmapps-sdk.js';
 
 function resolvePageRequests(source) {
@@ -274,6 +274,15 @@ export class AEMFormEmbed extends HTMLElement {
     [...page.body.attributes].forEach(({ name, value }) => document.body.setAttribute(name, value));
     this.replaceChildren(...page.body.childNodes);
     this.style.display = 'block';
+    if (!this.coreComponents) {
+      // An EDS form block page keeps its header, footer and sections for the site's own scripts to
+      // decorate; show only the section holding the form, and only the form within it.
+      const formOnly = document.createElement('style');
+      formOnly.textContent = 'aem-form-embed header, aem-form-embed footer,'
+        + ' aem-form-embed main > div:not(:has(.form)),'
+        + ' aem-form-embed main > div:has(.form) > :not(.form):not(:has(.form)) { display: none !important; }';
+      this.prepend(formOnly);
+    }
     this.resources = new MutationObserver(() => absoluteResources(this, source));
     this.resources.observe(this, {
       childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'srcset', 'href'],
